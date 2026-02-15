@@ -443,7 +443,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <span id="author" class="author">Kyle M Hall</span><br>
 <span id="email" class="email"><a href="mailto:kyle@kylehall.info">kyle@kylehall.info</a></span><br>
 <span id="revnumber">version ,</span>
-<span id="revdate">2026-01-28</span>
+<span id="revdate">2026-02-15</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -649,6 +649,9 @@ LIBKI_TZ=America/Denver <i class="conum" data-value="2"></i><b>(2)</b></pre>
 </tr>
 </table>
 </div>
+<div class="paragraph">
+<p>A Docker Compose file is provided at <code>docker/docker-compose.yml</code> which bring up both Libki Server and a MariaDB container.  Environment variables should be saved at <code>docker/.env</code></p>
+</div>
 <div class="sect3">
 <h4 id="_cronjobs">2.3.1. Cronjobs</h4>
 <div class="paragraph">
@@ -809,7 +812,7 @@ The value of <strong>Extend time at</strong> should be a whole number.
 <div class="ulist">
 <ul>
 <li>
-<p>This choice prevents a time extension in the case that the user&#8217;s client is reserved. Reservations for other client&#8217;s are not taken into account.</p>
+<p>This choice limits a time extension in the case that the user&#8217;s client is reserved to not overlap with that reservation. Reservations for other client&#8217;s are not taken into account. The Reservation Gap length taken into account.</p>
 </li>
 </ul>
 </div>
@@ -1171,6 +1174,30 @@ The value of <strong>Inactive user retention</strong> should be a whole number.
 <div class="sect3">
 <h4 id="_guest_passes">3.1.7. Guest passes</h4>
 <div class="sect4">
+<h5 id="_self_registered_guest_passes">Self-registered guest passes</h5>
+<div class="paragraph">
+<p>This setting controls whether clients will have a 'Log in as guest' button that automatically creates a guest account for them on login.  Users will receive a one-time message on the Libki Client with their username and password, allowing them to lock their session or utilize print release services.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+the Libki Client will need to be rebooted at least once before this option appears.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_expire_remaining_guest_pass_time_on_logout">Expire remaining guest pass time on logout</h5>
+<div class="paragraph">
+<p>If enabled, this setting will zero out any remaining time on a guest account after that account logs out of a client.  This is useful for preventing unauthorized users from picking up discarded guest passes and getting extra time beyond what is allowed by library policy.</p>
+</div>
+</div>
+<div class="sect4">
 <h5 id="_prefix_for_guest_passes">Prefix for guest passes</h5>
 <div class="paragraph">
 <p>The phrase that each guest pass username should start with. If left empty, the phrase "guest" will be used (  e.g. guest1, guest2, guest3, etc ).</p>
@@ -1455,19 +1482,91 @@ Make sure the URL beings with http:// or https:// as necessary.
 &lt;/LDAP&gt;</code></pre>
 </div>
 </div>
-<div class="sect4">
-<h5 id="_print_management">Print management</h5>
-
 </div>
+<div class="sect3">
+<h4 id="_payments">3.1.10. Payments</h4>
+<div class="paragraph">
+<p>This section manages integration with electronic payment gateways.</p>
+</div>
+<div class="sect4">
+<h5 id="_stripe_payments">Stripe Payments</h5>
+<div class="paragraph">
+<p>Stripe integration requires a <a href="https://stripe.com">Stripe.com</a> account.  You&#8217;ll need to retrieve 3 values from the Dashboard:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Stripe Publishable Key</strong>: found under Dashboard &#8594; Developers &#8594; API Keys</p>
+</li>
+<li>
+<p><strong>Stripe Secret Key</strong>: found under Dashboard &#8594; Developers &#8594; API Keys</p>
+</li>
+<li>
+<p><strong>Stripe Webhook Signing Secret</strong>: Requires adding an 'Event Destination' within Stripe Workbench.</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Go to the 'Webhooks' tab</p>
+</li>
+<li>
+<p>Click the 'Add destination' button (upper right)</p>
+</li>
+<li>
+<p>Enter the Endpoint URL: <strong>&lt;your Libki URL&gt;</strong>/api/v2/transactions/stripe/webhook</p>
+</li>
+<li>
+<p>Give the destination a name and description</p>
+</li>
+<li>
+<p>Select the <strong><em>payment_intent.payment_failed</em></strong> and <strong><em>payment_intent.succeeded events</em></strong> from the list.</p>
+</li>
+<li>
+<p>Click the 'Save destination' button</p>
+</li>
+</ol>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>You can test your Stripe integration in sandbox mode before switching to a live account.  A list of testing credit card numbers can be found at <a href="https://docs.stripe.com/testing?testing-method=card-numbers#cards" class="bare">https://docs.stripe.com/testing?testing-method=card-numbers#cards</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect3">
+<h4 id="_print_management">3.1.11. Print management</h4>
 <div class="sect4">
 <h5 id="_printer_configuration">Printer configuration</h5>
 <div class="paragraph">
 <p>Refer to the main Print Management section for details.</p>
 </div>
 </div>
+<div class="sect4">
+<h5 id="_queued_print_jobs_timeout">Queued Print jobs timeout</h5>
+<div class="paragraph">
+<p>The amount of time a print job can be in the Queued status before the job is set to Expired, and a new Pending job is added. This is meant to allow print jobs taken by a Print Manager that has become unresponsive to be re-printed automatically.
+Leave this setting empty to disable the feature.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_allow_administrators_to_view_user_print_job_contents">Allow administrators to view user print job contents</h5>
+<div class="paragraph">
+<p>Whether to allow admins the ability to see the content of a user&#8217;s print job.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_gratis_printing">Gratis Printing</h5>
+<div class="paragraph">
+<p>This feature grants the ability to give a user either free pages of printing or a dollar 'discount' on print jobs that can reset on a daily, weekly or monthly basis.
+This gratis allowance is used first when releasing a print job, with any remaining balance being assessed against the users funds.  If sufficiently large, the free printing allowance can be used against multiple print jobs.</p>
+</div>
+<div class="paragraph">
+<p>Default values are set here, and can vary between regular users and guests. Values can also be updated individually in the User Edit screen.</p>
+</div>
+</div>
 </div>
 <div class="sect3">
-<h4 id="_reservations">3.1.10. Reservations</h4>
+<h4 id="_reservations">3.1.12. Reservations</h4>
 <div class="sect4">
 <h5 id="_reservation_timeout">Reservation timeout</h5>
 <div class="paragraph">
@@ -1487,20 +1586,72 @@ The value of <strong>Reservation timeout</strong> should be a whole number.
 </div>
 </div>
 <div class="sect4">
+<h5 id="_reservation_auto_cancel">Reservation Auto-Cancel</h5>
+<div class="paragraph">
+<p>The amount of time in minutes before a user&#8217;s existing reservation in which a login to ANY client will automatically cancel their reservation.</p>
+</div>
+<div class="admonitionblock tip">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-tip" title="Tip"></i>
+</td>
+<td class="content">
+The value of <strong>Reservation Auto-Cancel</strong> should be a whole number.
+</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_minimum_reservation_time_required">Minimum reservation time required</h5>
+<div class="paragraph">
+<p>The minimum allowed time a reservation can be made for.  Defaults to 1 minute if left blank.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_reservation_gap">Reservation Gap</h5>
+<div class="paragraph">
+<p>The number of minutes between reservations, to allow for physical transitions times.  Defaults to 0 (no gap).</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_display_public_reservations_page">Display Public Reservations Page</h5>
+<div class="paragraph">
+<p>Whether to display the list of current clients and their reservation status on the public Libki page.  Defaults to enabled.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_display_the_status_of_the_first_reservation_within">Display the status of the first reservation within</h5>
+<div class="paragraph">
+<p>Time range in which to show reservations on the public page; defaults to 60 minutes from now.</p>
+</div>
+</div>
+<div class="sect4">
+<h5 id="_opening_time_for_reservation">Opening time for reservation</h5>
+<div class="paragraph">
+<p>Universal time of day when PCs are available for reservation</p>
+</div>
+</div>
+<div class="sect4">
 <h5 id="_display_usernames">Display usernames</h5>
 <div class="paragraph">
-<p>This setting determines if a Libki client that is reserved and waiting will display the username of the person it is waiting for.</p>
+<p>This setting determines if a Libki client that is reserved and waiting will display the username of the person it is waiting for.  Can be:
+* Username
+* First and last name
+* Anonymous
+* Disabled</p>
 </div>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_terms_of_service">3.1.11. Terms of service</h4>
+<h4 id="_terms_of_service">3.1.13. Terms of service</h4>
 <div class="paragraph">
 <p>This setting allows a library to add <em>terms of service</em> for use of computers running the Libki client. Simply adding text of your terms of service in the textbox will cause the terms to be displayed to any person logging into a Libki client. If the person chooses <em>yes</em> the login will proceed as usual. If the person chooses <em>no</em> the login screen will be reset.</p>
 </div>
 </div>
 <div class="sect3">
-<h4 id="_user_settings">3.1.12. User settings</h4>
+<h4 id="_user_settings">3.1.14. User settings</h4>
 <div class="sect4">
 <h5 id="_user_categories">User categories</h5>
 <div class="paragraph">
@@ -1521,9 +1672,15 @@ The value of <strong>Reservation timeout</strong> should be a whole number.
 <p>If Single Sign-on via SIP integration has been set up, and the SIP configuration for <code>category_field</code> has been set up, values from the SIP field will be automatically added to this list as the appear for the first time via SIP.</p>
 </div>
 </div>
+<div class="sect4">
+<h5 id="_display_first_and_last_names">Display first and last names</h5>
+<div class="paragraph">
+<p>Whether to display user&#8217;s names, and allow for the entry of this data.</p>
+</div>
+</div>
 </div>
 <div class="sect3">
-<h4 id="_advanced_settings">3.1.13. Advanced settings</h4>
+<h4 id="_advanced_settings">3.1.15. Advanced settings</h4>
 <div class="sect4">
 <h5 id="_advanced_rules">Advanced rules</h5>
 <div class="paragraph">
@@ -1711,6 +1868,16 @@ If a criteria is missing in a rule, then it is not used as part if the matching 
 </div>
 </div>
 </div>
+<div class="sect3">
+<h4 id="_api_keys">3.1.16. API keys</h4>
+<div class="paragraph">
+<p>API keys are required for Libki Print Manager and Libki Print Station to connect to Libki Server.
+On this page you can create new keys and delete existing ones.</p>
+</div>
+<div class="paragraph">
+<p>Keys have a human-readable note (to indicate their purpose) and a Type (PrintManager or PrintStation).  The key value itself is a UUID.</p>
+</div>
+</div>
 </div>
 <div class="sect2">
 <h3 id="_closing_hours">3.2. Closing hours</h3>
@@ -1766,6 +1933,7 @@ printers:
     plexing: simplex
     type: PrintManager
     cost_per_page: .05
+    auto_release: yes
   monochrome-duplex-long:
     chroming: monochrome
     physical_printer_name: somePrinter
@@ -1773,12 +1941,14 @@ printers:
     plexing: duplexlong
     type: PrintManager
     cost_per_page: .05
+    auto_release: client
   monochrome-duplex-short:
     chroming: monochrome
     public_printer_name: Monochrome (Duplex/Short)
     plexing: duplexshort
     type: PrintManager
-    cost_per_page: .05</code></pre>
+    cost_per_page: .05
+    auto_release: public</code></pre>
 </div>
 </div>
 <div class="sect5">
@@ -1801,7 +1971,20 @@ printers:
 <p>type: Required, current options are "PrintManager" or "cups".</p>
 </li>
 <li>
-<p>auto_release: Optional, if set to "yes", prints to this printer will not be held for release, but instead be released automatically if funds are available.</p>
+<p>auto_release: Optional</p>
+<div class="ulist">
+<ul>
+<li>
+<p>if set to "yes", prints to this printer will not be held for release, but instead be released automatically if funds are available.</p>
+</li>
+<li>
+<p>if set to "client", prints will be auto-released only if they come from Libki Clients (held for release via web upload)</p>
+</li>
+<li>
+<p>if set to "public", prints will be auto-released only if they are uploaded to the web (held for release from Libki Clients)</p>
+</li>
+</ul>
+</div>
 </li>
 <li>
 <p>cost_per_page: the decimal value per page for this printer</p>
@@ -1870,9 +2053,30 @@ Once the Libki client has been started, it will watch those directories for PDF 
 When the client sees a file, it will uploaded it to the server with the matching printer name.</p>
 </div>
 <div class="paragraph">
+<p>Libki determines the desired copies for a print by looking at the filename of the saved PDF.  If it ends in the pattern {number}_{number}.pdf, the first number is interpreted as the copies parameter.</p>
+</div>
+<div class="paragraph">
 <p>You can use any PDF print driver to print PDF file to these directories.  Two viable, tested options are:
  - <a href="https://github.com/Libki/PdfScribe">PDFScribe</a>
  - <a href="https://github.com/clawsoftware/clawPDF">ClawPDF</a></p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="title">Automatic Configuration</div>
+<div class="paragraph">
+<p>As of Libki 26.02, printer configuration can be handled through the Client installer wizard.
+This depends on using ClawPDF as the print driver; this must be installed first.
+When prompted by the Client installer wizard, enter the printer names you wish to enable for the client, one per line, with the first line being the default printer.
+The wizard will take care of creating the printer directories, updating the Client .ini file, and configuring ClawPDF</p>
+</div>
+</td>
+</tr>
+</table>
 </div>
 </div>
 </div>
@@ -2871,7 +3075,7 @@ msgstr "English"</code></pre>
 <div id="footer">
 <div id="footer-text">
 Version <br>
-Last updated 2026-01-28 13:08:10 UTC
+Last updated 2026-02-15 19:23:57 UTC
 </div>
 </div>
 </body>
