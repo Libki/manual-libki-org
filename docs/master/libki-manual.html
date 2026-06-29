@@ -443,7 +443,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <span id="author" class="author">Kyle M Hall</span><br>
 <span id="email" class="email"><a href="mailto:kyle@kylehall.info">kyle@kylehall.info</a></span><br>
 <span id="revnumber">version ,</span>
-<span id="revdate">2026-03-30</span>
+<span id="revdate">2026-06-29</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -1306,13 +1306,14 @@ The default value for this setting is:</p>
     deny_on recall_privileges_denied <i class="conum" data-value="4"></i><b>(4)</b>
     deny_on excessive_outstanding_fines <i class="conum" data-value="5"></i><b>(5)</b>
     deny_on_field AB:This is the reason we are denying you <i class="conum" data-value="6"></i><b>(6)</b>
-    category_field PC <i class="conum" data-value="7"></i><b>(7)</b>
-    birthdate_field PB <i class="conum" data-value="8"></i><b>(8)</b>
-    pattern_personal_name , <i class="conum" data-value="9"></i><b>(9)</b>
-    pattern_personal_name_reverse 1 <i class="conum" data-value="10"></i><b>(10)</b>
-    ILS Koha <i class="conum" data-value="11"></i><b>(11)</b>
-    skip_import_personal_name 0 <i class="conum" data-value="12"></i><b>(12)</b>
-    hold_notification 0 <i class="conum" data-value="13"></i><b>(13)</b>
+    deny_on_field AF:Your library card has expired.:EXPIRE <i class="conum" data-value="7"></i><b>(7)</b>
+    category_field PC <i class="conum" data-value="8"></i><b>(8)</b>
+    birthdate_field PB <i class="conum" data-value="9"></i><b>(9)</b>
+    pattern_personal_name , <i class="conum" data-value="10"></i><b>(10)</b>
+    pattern_personal_name_reverse 1 <i class="conum" data-value="11"></i><b>(11)</b>
+    ILS Koha <i class="conum" data-value="12"></i><b>(12)</b>
+    skip_import_personal_name 0 <i class="conum" data-value="13"></i><b>(13)</b>
+    hold_notification 0 <i class="conum" data-value="14"></i><b>(14)</b>
 &lt;/SIP&gt;</pre>
 </div>
 </div>
@@ -1344,30 +1345,34 @@ The default value for this setting is:</p>
 </tr>
 <tr>
 <td><i class="conum" data-value="7"></i><b>7</b></td>
-<td>Specify a SIP tag here that contains the user category in the SIP user lookup response</td>
+<td>With the format_&lt;Field&gt;:&lt;Message&gt;:&lt;Value&gt;_ the login is denied if the field contains <em>&lt;Value&gt;</em> and <em>&lt;Message&gt;</em> is shown to the patron.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="8"></i><b>8</b></td>
-<td>Specify a SIP tag here that contains the user&#8217;s date of birth  in the SIP user lookup response, default is 'PB'.  Some ILS, like Atriuum by Booksystems, use 'PD'.</td>
+<td>Specify a SIP tag here that contains the user category in the SIP user lookup response</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="9"></i><b>9</b></td>
-<td>Specify a pattern for splitting lastname and firstname in personal name field(AE) in SIP response</td>
+<td>Specify a SIP tag here that contains the user&#8217;s date of birth  in the SIP user lookup response, default is 'PB'.  Some ILS, like Atriuum by Booksystems, use 'PD'.</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="10"></i><b>10</b></td>
-<td>If the patrons last name and first name are reversed, this option will correct the order</td>
+<td>Specify a pattern for splitting lastname and firstname in personal name field(AE) in SIP response</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="11"></i><b>11</b></td>
-<td>Can be 'Koha' or 'Evergreen' at this time, controls how waiting holds are calculated for alerting patrons</td>
+<td>If the patrons last name and first name are reversed, this option will correct the order</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="12"></i><b>12</b></td>
-<td>If set, patron names will not be imported into Libki, only the cardnumber/userid and par</td>
+<td>Can be 'Koha' or 'Evergreen' at this time, controls how waiting holds are calculated for alerting patrons</td>
 </tr>
 <tr>
 <td><i class="conum" data-value="13"></i><b>13</b></td>
+<td>If set, patron names will not be imported into Libki, only the cardnumber/userid and par</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="14"></i><b>14</b></td>
 <td>Disables hold notification if set to 0</td>
 </tr>
 </table>
@@ -3075,7 +3080,7 @@ msgstr "English"</code></pre>
 <div id="footer">
 <div id="footer-text">
 Version <br>
-Last updated 2026-03-30 20:50:14 UTC
+Last updated 2026-06-29 14:22:44 UTC
 </div>
 </div>
 </body>
