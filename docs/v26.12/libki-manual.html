@@ -1397,6 +1397,7 @@ deny_on:
   - recall_privileges_denied
   - excessive_outstanding_fines
 deny_on_field: "AB:This is the reason we are denying you"
+deny_on_field: "AF:Your library card has expired.:EXPIRE"
 category_field: PC
 birthdate_field: PB
 pattern_personal_name: ","
@@ -1444,7 +1445,7 @@ hold_notification: 0</code></pre>
 <p>deny_on: This can be repeated to deny logins based on the patron information flags detailed in the SIP2 protocol specification.</p>
 </li>
 <li>
-<p>deny_on_field: This can be repeated to deny logins if the Specified field does not have a value of "Y".</p>
+<p>deny_on_field: This can be repeated to deny logins in certain conditions. Supports syntax of <em>&lt;Field&gt;:&lt;Message&gt;</em>, which will deny logins when <em>&lt;Field&gt;</em> is not "Y". Also supports <em>&lt;Field&gt;:&lt;Message&gt;:&lt;Value&gt;</em>, which will deny logins when <em>&lt;Field&gt;</em> matches <em>&lt;Value&gt;</em>.</p>
 </li>
 <li>
 <p>skip_import_personal_name: If enabled, first and last names of patrons will not be pulled from the patron information response and stored in the database</p>
@@ -3080,7 +3081,7 @@ msgstr "English"</code></pre>
 <div id="footer">
 <div id="footer-text">
 Version 26.12<br>
-Last updated 2026-12-18 20:15:21 UTC
+Last updated 2026-12-18 20:22:34 UTC
 </div>
 </div>
 </body>
